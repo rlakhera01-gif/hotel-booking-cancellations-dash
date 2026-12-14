@@ -1,69 +1,91 @@
-# Hotel Booking Cancellations: A Dash App for Hotel Revenue Managers
+# Hotel Booking Cancellations
 
-DS 650 Data Visualization, Group 6: Rajamanaswini Dhannayak, Rahul Lakhera, Bhargav Peddi.
+**DS 650 Data Visualization · Group 6**  
+Rajamanaswini Dhannayak, Rahul Lakhera, and Bhargav Peddi
 
-The [original Group 6 deployment](https://hotel-booking-cancellations-czau.onrender.com) is hosted on Render.
-This repository carries forward the team's [original project](https://github.com/bhargavpeddi/hotel-booking-cancellations-dash).
+[Open the live dashboard](https://hotel-booking-cancellations-rahul.onrender.com)
 
-More than one in three hotel bookings in our data is canceled (37.0% of 119,390). This Dash app helps a
-hotel revenue manager see **when**, **in which market segments**, and **for which lead-time groups**
-cancellations happen, so they can identify bookings that warrant closer review.
+This interactive dashboard helps hotel revenue managers see when cancellations occur and which market segments and booking lead times warrant a closer look. It starts with 119,390 bookings across a city hotel and a resort hotel in Portugal. Of those bookings, 44,224 were canceled (37.0%).
 
-## What the app does
+## Explore the dashboard
 
-| Chart | Idiom | Question it answers | Interaction |
-|---|---|---|---|
-| Monthly cancellation rate by hotel | Line chart (Plotly) | When do cancellations peak, and do the hotels behave alike? | Hover; click a month to filter the other charts |
-| Cancellation rate by market segment | Sorted bar chart (Plotly) | Which market segments have the highest cancellation rates? | Hover; click a bar to filter |
-| Cancellation rate by lead time and hotel | **Custom D3 heatmap** (`dash_d3_heatmap`) | Are bookings made far in advance riskier? | Hover tooltip; click a cell to filter |
-| Cancellation rate vs. median daily rate | Scatterplot (Plotly) | How do median daily rate and cancellation rate vary across hotel–segment groups? | Hover; highlights the selected segment |
+| View | What it shows | How to interact |
+|---|---|---|
+| Monthly cancellation rate | Cancellation trends by scheduled arrival month and hotel | Click a month to filter the other views. |
+| Cancellation rate by market segment | A ranked comparison of cancellation rates across market segments | Click a bar to filter the other views. |
+| Booking lead-time heatmap | Cancellation rates for each hotel across four lead-time groups | Click a cell to filter by hotel and lead-time group. |
+| Cancellation rate vs. median daily rate | The relationship between median average daily rate (ADR) and cancellation rate across hotel–segment groups | Hover over a point for details. Selecting a market segment highlights its points. |
 
-Controls: **file upload** (any CSV in the same format), **hotel** checklist, **arrival year** checklist and a
-**Clear selections** button. Chart titles update with the plotted data. The scatterplot reports Pearson's
-correlation across the plotted hotel–segment groups when it is defined.
+Use the **Hotel** and **Arrival year** checklists to narrow the dataset. **Clear selections** resets chart selections and keeps the current checklist filters. The summary cards display total bookings, canceled bookings, and the cancellation rate for the current selection.
 
-### The custom chart
-`dash_d3_heatmap/` is a hand-written Dash component. `d3_heatmap.js` is a React function component that
-draws the heatmap with D3 v7 (sequential color scale, value labels, legend, tooltip) and sends the clicked
-cell back to Dash with `setProps({selected})`. `__init__.py` defines the Python class and tells Dash to serve
-the JavaScript (`_js_dist`).
+## Findings from the bundled dataset
 
-## Data
+- The City Hotel had a **41.7%** cancellation rate, compared with **27.8%** at the Resort Hotel.
+- **9.6%** of bookings made 0–7 days ahead were canceled, compared with **50.7%** of bookings made 91 or more days ahead.
+- **Groups** had a **61.1%** cancellation rate. Selecting **City Hotel**, **91+ days**, and **Groups** narrows the view to **9,576 bookings**, of which **7,499 (78.3%)** were canceled.
+- The default scatterplot shows a Pearson correlation of **`r = 0.33`** across the plotted hotel–segment groups. This is a descriptive association. The app does not estimate how changing room rates would affect cancellations.
 
-`data/hotel_bookings.csv.gz` (gzip-compressed CSV): N. Antonio, A. de Almeida and L. Nunes, "Hotel booking demand datasets,"
-*Data in Brief* 22 (2019) 41–49, doi:10.1016/j.dib.2018.11.126, CC BY 4.0
-([Kaggle copy](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)).
-119,390 bookings, 32 columns, arrivals July 2015 to August 2017.
+These results describe historical bookings at two hotels from 2015 through 2017.
 
-An uploaded CSV must contain these columns: `hotel`, `is_canceled`, `lead_time`, `arrival_date_year`,
-`arrival_date_month`, `market_segment`, `adr`. Initial cleaning drops rows with missing or unparseable
-cancellation flags, lead times, or arrival years, and rows with invalid month names. Missing ADR is
-retained during initial cleaning. Lead time is binned into 0–7, 8–30, 31–90 and 91+ days.
+## Data and CSV uploads
+
+The bundled dataset, `data/hotel_bookings.csv.gz`, contains **119,390 rows and 32 columns**. It is a combined copy of the data documented in Antonio, de Almeida, and Nunes, [*Hotel booking demand datasets*](https://doi.org/10.1016/j.dib.2018.11.126), *Data in Brief* 22 (2019), 41–49. The source article is available under CC BY 4.0. The combined CSV is available on [Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand).
+
+To explore another dataset, upload a CSV with these seven columns:
+
+| Column | Expected content |
+|---|---|
+| `hotel` | Hotel name or category |
+| `is_canceled` | Cancellation flag, `0` or `1` |
+| `lead_time` | Days between booking and scheduled arrival |
+| `arrival_date_year` | Scheduled arrival year |
+| `arrival_date_month` | Full month name, such as `January` |
+| `market_segment` | Booking market segment |
+| `adr` | Average daily rate |
+
+The app reports missing column names and removes rows with missing or unparseable cancellation flags, lead times, or arrival years, as well as rows with invalid month names. Initial cleaning retains rows with missing ADR. Lead time is grouped into **0–7**, **8–30**, **31–90**, and **91+** days. The bar chart excludes segments with fewer than 20 bookings. The scatterplot applies that minimum to each hotel–segment group.
+
+## How the custom heatmap works
+
+The lead-time heatmap is a custom Dash component. Its React component uses D3 v7 to draw the cells, percentage labels, sequential color legend, and hover tooltips. A cell click sends the selected hotel and lead-time group back to Dash through `setProps`, and the Dash callbacks update the linked charts and summary cards.
 
 ## Run locally
 
+From the repository root, create and activate a virtual environment:
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python app.py                      # open http://localhost:8050
+source .venv/bin/activate
 ```
+
+On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` to activate it. Then install the dependencies and start the app:
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Open [http://localhost:8050](http://localhost:8050). The bundled dataset loads automatically.
 
 ## Deploy
 
-- **Render** (free web service): connect this repository; `render.yaml` sets the build command
-  (`pip install -r requirements.txt`) and start command (`gunicorn app:server ...`).
-- **Hugging Face Spaces**: create a Docker Space and upload this repository; the `Dockerfile` serves on port 7860.
+For a Render **Python 3 Web Service**, use the `main` branch and these commands:
 
-The app keeps uploaded datasets in memory, so it runs with one worker (`--workers 1 --threads 4`).
-Free hosting tiers sleep when idle, so the first load can take up to a minute.
+| Setting | Value |
+|---|---|
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn app:server --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT` |
 
-## Files
+Uploaded datasets are held in memory, so this configuration uses one worker. The free Render service may take a moment to start after a period of inactivity.
 
-```
-app.py                     Dash app: data prep, layout, callbacks
-dash_d3_heatmap/           custom D3 heatmap component (JS + Python wrapper)
-assets/style.css           page styles
-data/hotel_bookings.csv.gz default dataset (gzip CSV)
-requirements.txt, Procfile, render.yaml, Dockerfile
-```
+## Repository contents
+
+| Path | Contents |
+|---|---|
+| `app.py` | Data preparation, dashboard layout, chart builders, and callbacks |
+| `dash_d3_heatmap/` | Custom heatmap component, Python wrapper, and bundled D3 library |
+| `assets/` | Dashboard stylesheet |
+| `data/hotel_bookings.csv.gz` | Bundled booking dataset |
+| `docs/` | Project report and Milestone 1 Tableau workbook |
+| `requirements.txt` | Pinned Python dependencies |
+| `render.yaml`, `Procfile`, `Dockerfile` | Deployment configuration |
