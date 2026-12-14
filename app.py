@@ -221,11 +221,14 @@ def heatmap_data(df):
         return "No bookings match the current filters", [], [], [], 0.6
     overall = df.groupby("lead_group")["is_canceled"].mean()
     if "0–7 days" in overall and "91+ days" in overall:
-        title = (f"The earlier a booking is made, the more often it is canceled: "
+        title = (f"Cancellation rates by lead time: "
                  f"{pct(overall['0–7 days'])} (0–7 days) vs. {pct(overall['91+ days'])} (91+ days)")
+    elif len(overall) == 1:
+        group = overall.index[0]
+        title = f"Cancellation rate for {group} lead time: {pct(overall.iloc[0])}"
     else:
         top = overall.idxmax()
-        title = f"Bookings made {top} ahead cancel most ({pct(overall.max())})"
+        title = f"Highest cancellation rate among visible lead-time groups: {top} ({pct(overall.max())})"
     max_value = max(0.6, float(g["value"].max()))
     return title, data, rows, cols, round(max_value, 2)
 
@@ -257,13 +260,9 @@ def scatter_chart(df, sel_segment):
                      showgrid=True, gridcolor="#eee")
     fig.update_layout(legend=dict(orientation="h", y=1.08, x=0))
     r = g["adr"].corr(g["rate"]) if len(g) >= 3 else np.nan
-    if np.isnan(r):
-        title = "Cancellation rate vs. median daily rate by segment"
-    elif abs(r) < 0.5:
-        title = f"Price alone barely predicts cancellation across segments (r = {r:.2f})"
-    else:
-        title = (f"Segments with higher prices cancel {'more' if r > 0 else 'less'} "
-                 f"often (r = {r:.2f})")
+    title = "Median daily rate vs. cancellation rate across hotel–segment groups"
+    if np.isfinite(r):
+        title += f" (r = {r:.2f})"
     return title, fig
 
 

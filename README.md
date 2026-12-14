@@ -2,21 +2,25 @@
 
 DS 650 Data Visualization, Group 6: Rajamanaswini Dhannayak, Rahul Lakhera, Bhargav Peddi.
 
+The [original Group 6 deployment](https://hotel-booking-cancellations-czau.onrender.com) is hosted on Render.
+This repository carries forward the team's [original project](https://github.com/bhargavpeddi/hotel-booking-cancellations-dash).
+
 More than one in three hotel bookings in our data is canceled (37.0% of 119,390). This Dash app helps a
-hotel revenue manager see **when**, **through which channels** and **for which kinds of bookings**
-cancellations happen, so they can set deposit rules, plan overbooking and choose sales channels.
+hotel revenue manager see **when**, **in which market segments**, and **for which lead-time groups**
+cancellations happen, so they can identify bookings that warrant closer review.
 
 ## What the app does
 
 | Chart | Idiom | Question it answers | Interaction |
 |---|---|---|---|
 | Monthly cancellation rate by hotel | Line chart (Plotly) | When do cancellations peak, and do the hotels behave alike? | Hover; click a month to filter the other charts |
-| Cancellation rate by market segment | Sorted bar chart (Plotly) | Which sales channels cancel most? | Hover; click a bar to filter |
+| Cancellation rate by market segment | Sorted bar chart (Plotly) | Which market segments have the highest cancellation rates? | Hover; click a bar to filter |
 | Cancellation rate by lead time and hotel | **Custom D3 heatmap** (`dash_d3_heatmap`) | Are bookings made far in advance riskier? | Hover tooltip; click a cell to filter |
-| Cancellation rate vs. median daily rate | Scatterplot (Plotly) | Do higher prices go with more cancellations? | Hover; highlights the selected segment |
+| Cancellation rate vs. median daily rate | Scatterplot (Plotly) | How do median daily rate and cancellation rate vary across hotel–segment groups? | Hover; highlights the selected segment |
 
 Controls: **file upload** (any CSV in the same format), **hotel** checklist, **arrival year** checklist and a
-**Clear selections** button. Every chart title is computed from the data and states the chart's takeaway.
+**Clear selections** button. Chart titles update with the plotted data. The scatterplot reports Pearson's
+correlation across the plotted hotel–segment groups when it is defined.
 
 ### The custom chart
 `dash_d3_heatmap/` is a hand-written Dash component. `d3_heatmap.js` is a React function component that
@@ -32,8 +36,9 @@ the JavaScript (`_js_dist`).
 119,390 bookings, 32 columns, arrivals July 2015 to August 2017.
 
 An uploaded CSV must contain these columns: `hotel`, `is_canceled`, `lead_time`, `arrival_date_year`,
-`arrival_date_month`, `market_segment`, `adr`. Rows with missing values in the numeric columns are dropped;
-lead time is binned into 0–7, 8–30, 31–90 and 91+ days.
+`arrival_date_month`, `market_segment`, `adr`. Initial cleaning drops rows with missing or unparseable
+cancellation flags, lead times, or arrival years, and rows with invalid month names. Missing ADR is
+retained during initial cleaning. Lead time is binned into 0–7, 8–30, 31–90 and 91+ days.
 
 ## Run locally
 
